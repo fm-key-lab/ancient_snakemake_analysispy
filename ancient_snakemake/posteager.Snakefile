@@ -174,15 +174,17 @@ rule bedtools_zero_coverage:
 
 rule generate_next_samplescsv:
   input: 
-    csv = "samples.csv",
     expand("1-vcf/ref_{reference}_freebayes_raw_joint_calls.vcf",reference=set(REF_Genome_ext_ls)),
     expand("2-quals/{sampleID}_ref_{reference}_aligned.sorted.strain.variant.quals.npz", zip, sampleID=SAMPLE_ls, reference=REF_Genome_ls),
     expand("3-diversity/{sampleID}_ref_{reference}_aligned.sorted.strain.variant.diversity.npz", zip, sampleID=SAMPLE_ls, reference=REF_Genome_ls),
     expand("4-bed_files/{sampleID}_genome_coverage_hist.tsv.gz", sampleID=SAMPLE_ls),
     expand("4-bed_files/{sampleID}_merged_zero_covg_regions.tsv.gz", sampleID=SAMPLE_ls),
+    csv = "samples.csv",
   output:
     case_csv = "samples_case.csv",
   shell: 
-    """ echo 'Path,Sample,ReferenceGenome,Outgroup' > {output.case_csv} ;"""
-    " dir=$(pwd) ;"
-    """ awk -v dir="$dir" 'BEGIN{{FS=OFS=","}} NR>1 {{print dir,$2,$3,$5}}' {input.csv} >> {output.case_csv} ;"""
+    """ 
+        echo 'Path,Sample,ReferenceGenome,Outgroup' > {output.case_csv} ;
+        dir=$(pwd) ;
+        awk -v dir="$dir" 'BEGIN{{FS=OFS=","}} NR>1 {{print dir,$2,$3,$5}}' {input.csv} >> {output.case_csv} 
+    """
